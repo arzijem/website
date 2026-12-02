@@ -24,8 +24,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Azzurra Zingoni</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="traces-unseen.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
     <style>
         html {
             scroll-behavior: smooth;
@@ -114,28 +113,25 @@
     <canvas id="az-water-canvas"></canvas>
 
     <!-- WORK -->
-    <a href="work.html" class="az-art-item az-art-work" id="work">
-        <div class="dimension"><div class="world"><div class="cosmic-space" data-kind="work"><canvas class="cosmos"></canvas></div></div></div>
-        <div class="az-art-title">
-            <span class="az-art-main" data-i18n="nav_work">WORK</span>
-        </div>
-    </a>
+<a href="work.html" class="az-art-item az-art-work" id="work">
+    <span class="az-art-title">
+        <span class="az-art-main" data-i18n="nav_work">WORK</span>
+    </span>
+</a>
 
-    <!-- ABOUT -->
-    <a href="about.html" class="az-art-item az-art-about" id="about">
-        <div class="dimension"><div class="world"><div class="cosmic-space" data-kind="about"><canvas class="cosmos"></canvas></div></div></div>
-        <div class="az-art-title">
-            <span class="az-art-main" data-i18n="nav_about">ABOUT</span>
-        </div>
-    </a>
+<!-- ABOUT -->
+<a href="about.html" class="az-art-item az-art-about" id="about">
+    <span class="az-art-title">
+        <span class="az-art-main" data-i18n="nav_about">ABOUT</span>
+    </span>
+</a>
 
-    <!-- CONTACT -->
-    <a href="contact.html" class="az-art-item az-art-contact" id="contact">
-        <div class="dimension"><div class="world"><div class="cosmic-space" data-kind="contact"><canvas class="cosmos"></canvas></div></div></div>
-        <div class="az-art-title">
-            <span class="az-art-main" data-i18n="nav_contact">CONTACT</span>
-        </div>
-    </a>
+<!-- CONTACT -->
+<a href="contact.html" class="az-art-item az-art-contact" id="contact">
+    <span class="az-art-title">
+        <span class="az-art-main" data-i18n="nav_contact">CONTACT</span>
+    </span>
+</a>
 
 </section>
 
@@ -289,9 +285,9 @@ document.querySelectorAll(".az-mobile-menu a").forEach(function(link) {
             mediaWrap.replaceChildren();
             if (!homeData.hero_media || !String(homeData.hero_media).trim()) return;
             let mediaSrc = String(homeData.hero_media).trim();
-            if (!mediaSrc.startsWith('http://') && !mediaSrc.startsWith('https://')) {
+           if (!mediaSrc.startsWith('http://') && !mediaSrc.startsWith('https://')) {
                 mediaSrc = mediaSrc.replace(/^(\.\/|\/)+/, '');
-                if (!mediaSrc.startsWith('assets/uploads/') && mediaSrc.includes('/')) {
+                if (!mediaSrc.startsWith('assets/uploads/') && !mediaSrc.includes('/')) {
                     mediaSrc = 'assets/uploads/' + mediaSrc;
                 }
                 mediaSrc = '/' + mediaSrc;
@@ -326,6 +322,97 @@ document.querySelectorAll(".az-mobile-menu a").forEach(function(link) {
 
     window.addEventListener('languageChanged', renderHero);
     document.addEventListener('DOMContentLoaded', loadHomeData);
+</script>
+
+<!-- LIQUID CURSOR EFFECT SCRIPT -->
+<script>
+(function initLiquidCursor() {
+    const container = document.querySelector('.az-art-nav');
+    const canvas = document.getElementById('az-water-canvas');
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    let drops = [];
+    let lastX = null;
+    let lastY = null;
+
+    function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnDrops(x, y) {
+        if (lastX !== null && lastY !== null) {
+            const dx = x - lastX;
+            const dy = y - lastY;
+            const dist = Math.hypot(dx, dy);
+            const steps = Math.min(Math.floor(dist / 8), 12);
+
+            for (let i = 0; i <= steps; i++) {
+                const t = steps === 0 ? 1 : i / steps;
+                drops.push({
+                    x: lastX + dx * t + (Math.random() - 0.5) * 6,
+                    y: lastY + dy * t + (Math.random() - 0.5) * 6,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    vy: (Math.random() - 0.5) * 0.8 + 0.25,
+                    radius: Math.random() * 18 + 28,
+                    shrink: Math.random() * 0.22 + 0.32
+                });
+            }
+        }
+        lastX = x;
+        lastY = y;
+    }
+
+    container.addEventListener('mousemove', (e) => {
+        const rect = container.getBoundingClientRect();
+        spawnDrops(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    container.addEventListener('mouseleave', () => {
+        lastX = null;
+        lastY = null;
+    });
+
+    container.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        const rect = container.getBoundingClientRect();
+        spawnDrops(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+    }, { passive: true });
+
+    container.addEventListener('touchend', () => {
+        lastX = null;
+        lastY = null;
+    });
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffffff';
+
+        for (let i = drops.length - 1; i >= 0; i--) {
+            const d = drops[i];
+            d.x += d.vx;
+            d.y += d.vy;
+            d.radius -= d.shrink;
+
+            if (d.radius <= 1) {
+                drops.splice(i, 1);
+            } else {
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+})();
 </script>
 
 <!-- =========================================
